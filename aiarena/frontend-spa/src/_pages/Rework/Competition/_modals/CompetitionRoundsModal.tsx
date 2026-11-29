@@ -51,7 +51,7 @@ export default function CompetitionRoundsModal(
           edges {
             node {
               id
-              name
+              number
               started
               finished
             }
@@ -79,14 +79,14 @@ export default function CompetitionRoundsModal(
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor((row) => row.name, {
+      columnHelper.accessor((row) => row.number || "", {
         id: "id",
-        header: "Round",
+        header: "Id",
         enableSorting: false,
         cell: (info) => {
-          const label = info.getValue();
+          const label = `Round ${info.getValue()}`;
           const href = reverseUrl("round", { pk: getIDFromBase64(info.row.original.id, "RoundsType") });
-          const aria = `View ${label}`;
+          const aria = `View round ${info.row.original.number}`;
 
           return (
             <span className="flex justify-between">
