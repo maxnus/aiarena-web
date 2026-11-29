@@ -253,6 +253,7 @@ class CompetitionType(DjangoObjectTypeWithUID):
             "status",
             "award_set",
             "awards_given",
+            "matchmaker",
         ]
         filterset_class = CompetitionFilterSet
         connection_class = CountingConnection
