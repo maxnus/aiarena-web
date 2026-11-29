@@ -14,7 +14,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="fairness_weight",
             field=models.FloatField(
-                blank=True,
                 default=1.0,
                 help_text="Stochastic: weight of fairness.",
                 null=True,
@@ -25,7 +24,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="fairness_window_games",
             field=models.FloatField(
-                blank=True,
                 default=10.0,
                 help_text="Stochastic: games per bot in the fairness window, the competition's most recent matches.",
                 null=True,
@@ -36,7 +34,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="matchmaker",
             field=models.CharField(
-                blank=True,
                 choices=[("round_robin", "Round-robin"), ("stochastic", "Stochastic")],
                 default="round_robin",
                 help_text="How the next match is picked. Round-robin plays every pair within a division once per round; stochastic picks one pair at a time, weighing skill, fairness and variety, and divisions only show standing. Switching back and forth is safe at any time.",
@@ -48,7 +45,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="sampling_temperature",
             field=models.FloatField(
-                blank=True,
                 default=0.02,
                 help_text="Stochastic: how often pairs scoring a little below the best are picked; 0 always takes the best.",
                 null=True,
@@ -59,7 +55,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="skill_tolerance_ranks",
             field=models.FloatField(
-                blank=True,
                 default=15.0,
                 help_text="Stochastic: rank difference at which a pair counts half as close as neighbours.",
                 null=True,
@@ -70,7 +65,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="skill_weight",
             field=models.FloatField(
-                blank=True,
                 default=0.1,
                 help_text="Stochastic: weight of skill matching.",
                 null=True,
@@ -81,7 +75,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="variety_memory_games",
             field=models.FloatField(
-                blank=True,
                 default=40.0,
                 help_text="Stochastic: games after which a past match-up is mostly forgotten.",
                 null=True,
@@ -92,7 +85,6 @@ class Migration(migrations.Migration):
             model_name="competition",
             name="variety_weight",
             field=models.FloatField(
-                blank=True,
                 default=0.2,
                 help_text="Stochastic: weight of opponent variety.",
                 null=True,

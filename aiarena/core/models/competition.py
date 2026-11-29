@@ -192,20 +192,6 @@ class Competition(models.Model, LockableModelMixin):
             return f"Cannot open a competition with a status of {self.status}"
 
     @transaction.atomic
-    def start_closing(self):
-        self.lock_me()
-        if self.is_open or self.is_paused:
-            self.status = "closing"
-            self.save()
-            # A period still accepting matches would never complete, so the competition would never close.
-            from ..services import competitions  # avoid circular import
-
-            competitions.seal_open_rounds(self)
-            return None
-        else:
-            return f"Cannot start closing a competition with a status of {self.status}"
-
-    @transaction.atomic
     def try_to_close(self):
         self.lock_me()
         from .round import Round

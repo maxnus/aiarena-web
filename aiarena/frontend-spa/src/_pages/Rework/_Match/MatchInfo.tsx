@@ -29,7 +29,9 @@ export default function MatchInfo(props: MatchInfoProps) {
         }
         round {
           id
+          number
           name
+          matchmaker
           competition {
             id
             name
@@ -158,7 +160,10 @@ export default function MatchInfo(props: MatchInfoProps) {
                   })}
                   className="text-customGreen hover:underline"
                 >
-                  {match.round?.name}
+                  {/* Next to the label "Round", a numbered round needs only its number; a day keeps its name. */}
+                  {match.round?.matchmaker === "STOCHASTIC"
+                    ? match.round.name
+                    : match.round?.number}
                 </Link>
               </dd>
             </div>
