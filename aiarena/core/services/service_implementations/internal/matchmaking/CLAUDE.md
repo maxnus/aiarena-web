@@ -81,9 +81,13 @@ another competition can take a bot in between.
 
 ## It runs inside the caller's transaction, and exceptions don't roll back
 
-The coordinator calls into matchmaking inside a transaction that holds locks on the competition's
-participations, so matchmaking for one competition is serialised and can rely on seeing the previous
-request's match. But the expected "can't play now" exceptions (no maps, paused or closing, not enough
-bots, too many active rounds) are caught inside that transaction, so nothing is rolled back: anything
-written before such an exception is raised is kept. Check preconditions before writing. For example,
-look for maps before opening a round, or the competition gains an empty round.
+The coordinator calls into matchmaking inside a transaction, one per competition. The expected "can't
+play now" exceptions (no maps, paused or closing, not enough bots, too many active rounds) are caught
+inside that transaction, so nothing is rolled back: anything written before such an exception is
+raised is kept. Check preconditions before writing. For example, look for maps before opening a
+round, or the competition gains an empty round.
+
+That transaction does not make requests for one competition take turns. Two arena clients asking at
+once are kept apart only by the rows round-robin locks as it goes: the rounds with unstarted matches
+and those matches, or the competition's bots when it opens a round. Code that locks none of them
+can't assume it sees the other request's match.
