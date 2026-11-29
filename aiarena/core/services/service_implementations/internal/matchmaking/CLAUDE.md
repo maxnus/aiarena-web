@@ -54,7 +54,7 @@ away, so seal through the helper that does both.
 
 A day has one period. If the competition leaves stochastic and returns within the day, the day's
 sealed period is reopened, completed or not, rather than a second one opened: a second would count as
-another round of the division cycle and show the day twice.
+another round of the division cycle.
 
 A period never holds an unstarted match: a picked match that fails to start is rolled back, and so
 is the period if it was opened for that match. The first step of every request, starting unstarted
