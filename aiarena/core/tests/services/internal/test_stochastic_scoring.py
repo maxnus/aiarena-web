@@ -1,8 +1,9 @@
 """The stochastic matchmaker's scoring core, against the matchmaking prototype it was ported from.
 
-`stochastic_parity.json` holds random snapshots and the score components the prototype computes for
-them, exported by its `matchmakers/stochastic/export_parity_fixtures.py`. Agreeing with it means the
-live matchmaker scores pairs as the simulations that tuned its parameters did.
+`stochastic_parity.json` holds, under "scoring", random snapshots and the score components the
+prototype computes for them, exported by its `matchmakers/stochastic/export_parity_fixtures.py`.
+Agreeing with it means the live matchmaker scores pairs as the simulations that tuned its parameters
+did. How the snapshot itself is built from the database is checked with the matchmaker's other tests.
 """
 
 import json
@@ -19,7 +20,7 @@ from aiarena.core.services.service_implementations.internal.matchmaking.scoring 
 )
 
 
-_FIXTURES = json.loads((Path(__file__).parent / "stochastic_parity.json").read_text())
+_FIXTURES = json.loads((Path(__file__).parent / "stochastic_parity.json").read_text())["scoring"]
 
 
 @pytest.mark.parametrize(
