@@ -38,17 +38,6 @@ class Round(models.Model, LockableModelMixin):
     def __str__(self):
         return self.name
 
-    def mark_complete(self, finish_timestamp):
-        """
-        Mark this round as complete and set the finished timestamp.
-        """
-        if self.complete:
-            # Nothing should call this method on an already completed round. Highlight the bug.
-            raise ValueError(f"Round {self.id} is already complete")
-
-        self.complete = True
-        self.finished = finish_timestamp
-
 
 @receiver(pre_save, sender=Round)
 def pre_save_round(sender, instance, **kwargs):

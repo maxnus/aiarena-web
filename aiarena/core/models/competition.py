@@ -83,7 +83,6 @@ class Competition(models.Model, LockableModelMixin):
         choices=Matchmaker.choices,
         default=Matchmaker.ROUND_ROBIN,
         null=True,
-        blank=True,
         help_text="How the next match is picked. Round-robin plays every pair within a division once per round; "
         "stochastic picks one pair at a time, weighing skill, fairness and variety, and divisions only show "
         "standing. Switching back and forth is safe at any time.",
@@ -93,49 +92,42 @@ class Competition(models.Model, LockableModelMixin):
     skill_weight = models.FloatField(
         default=0.1,
         null=True,
-        blank=True,
         validators=[MinValueValidator(0)],
         help_text="Stochastic: weight of skill matching.",
     )
     fairness_weight = models.FloatField(
         default=1.0,
         null=True,
-        blank=True,
         validators=[MinValueValidator(0)],
         help_text="Stochastic: weight of fairness.",
     )
     variety_weight = models.FloatField(
         default=0.2,
         null=True,
-        blank=True,
         validators=[MinValueValidator(0)],
         help_text="Stochastic: weight of opponent variety.",
     )
     skill_tolerance_ranks = models.FloatField(
         default=15.0,
         null=True,
-        blank=True,
         validators=[MinValueValidator(1)],
         help_text="Stochastic: rank difference at which a pair counts half as close as neighbours.",
     )
     variety_memory_games = models.FloatField(
         default=40.0,
         null=True,
-        blank=True,
         validators=[MinValueValidator(1)],
         help_text="Stochastic: games after which a past match-up is mostly forgotten.",
     )
     sampling_temperature = models.FloatField(
         default=0.02,
         null=True,
-        blank=True,
         validators=[MinValueValidator(0)],
         help_text="Stochastic: how often pairs scoring a little below the best are picked; 0 always takes the best.",
     )
     fairness_window_games = models.FloatField(
         default=10.0,
         null=True,
-        blank=True,
         validators=[MinValueValidator(1)],
         help_text="Stochastic: games per bot in the fairness window, the competition's most recent matches.",
     )
@@ -208,20 +200,6 @@ class Competition(models.Model, LockableModelMixin):
             return None
         else:
             return f"Cannot open a competition with a status of {self.status}"
-
-    @transaction.atomic
-    def start_closing(self):
-        self.lock_me()
-        if self.is_open or self.is_paused:
-            self.status = "closing"
-            self.save()
-            # A period still accepting matches would never complete, so the competition would never close.
-            from ..services import competitions  # avoid circular import
-
-            competitions.seal_open_rounds(self)
-            return None
-        else:
-            return f"Cannot start closing a competition with a status of {self.status}"
 
     @transaction.atomic
     def try_to_close(self):

@@ -378,7 +378,7 @@ class CompetitionAdmin(admin.ModelAdmin):
                 self.message_user(request, error, level=messages.ERROR)
             return HttpResponseRedirect(".")
         elif "_close-competition" in request.POST:
-            error = obj.start_closing()
+            error = competitions.start_closing(obj)
             if error is None:
                 self.message_user(request, "This competition is now closing.")
             else:
