@@ -335,6 +335,7 @@ class CompetitionAdmin(admin.ModelAdmin):
         "date_opened",
         "date_closed",
         "status",
+        "matchmaker",
         "max_active_rounds",
         "interest",
     )
@@ -377,7 +378,7 @@ class CompetitionAdmin(admin.ModelAdmin):
                 self.message_user(request, error, level=messages.ERROR)
             return HttpResponseRedirect(".")
         elif "_close-competition" in request.POST:
-            error = obj.start_closing()
+            error = competitions.start_closing(obj)
             if error is None:
                 self.message_user(request, "This competition is now closing.")
             else:
@@ -609,8 +610,10 @@ class RoundAdmin(admin.ModelAdmin):
         "started",
         "finished",
         "complete",
+        "matchmaker",
+        "accepts_new_matches",
     )
-    list_filter = ("competition", "started", "finished", "complete")
+    list_filter = ("competition", "started", "finished", "complete", "matchmaker")
     list_select_related = ["competition"]
 
 

@@ -1,12 +1,32 @@
 import logging
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q
 from django.utils import timezone
 
 from aiarena.core.models import ArenaClient, Match, MatchParticipation
 
 
 logger = logging.getLogger(__name__)
+
+# A participation in a match that is being played
+_RUNNING = Q(match__started__isnull=False, match__result=None)
+# A participation that both uses and updates its bot's data holds it: while its match runs, no other
+# match that needs the data can start.
+_HOLDS_BOT_DATA = Q(use_bot_data=True, update_bot_data=True)
+
+
+def running_participations(bot_ids) -> list[tuple[int, int | None, bool]]:
+    """
+    One entry per running match of each of the bots: the bot's id, the id of the match's competition
+    (None for a requested match), and whether the match holds the bot's data.
+
+    For code that picks bots before a match exists, so that it judges them as the start check will.
+    """
+    return list(
+        MatchParticipation.objects.filter(_RUNNING, bot_id__in=bot_ids)
+        .annotate(holds_bot_data=ExpressionWrapper(_HOLDS_BOT_DATA, output_field=BooleanField()))
+        .values_list("bot_id", "match__round__competition_id", "holds_bot_data")
+    )
 
 
 class MatchStarter:
@@ -46,11 +66,9 @@ class MatchStarter:
             MatchParticipation.objects.exclude(
                 match_id=match.id,
             ).filter(
+                _RUNNING,
+                _HOLDS_BOT_DATA,
                 bot_id=OuterRef("bot_id"),
-                use_bot_data=True,
-                update_bot_data=True,
-                match__started__isnull=False,
-                match__result=None,
             )
         )
         available_participants = MatchParticipation.objects.filter(

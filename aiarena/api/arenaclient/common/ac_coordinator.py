@@ -51,28 +51,28 @@ class ACCoordinator:
     def next_competition_match(arenaclient: ArenaClient):
         competition_ids = ACCoordinator._get_competition_priority_order()
         for id in competition_ids:
-            competition = Competition.objects.get(id=id)
-            # This excludes non-trusted clients from competitions requiring trusted infrastructure
-            if arenaclient.trusted or competition.require_trusted_infrastructure == arenaclient.trusted:
-                # this atomic block is done inside the for loop so that we don't hold onto a lock for a single competition
-                with transaction.atomic():
-                    # this call will apply a select for update, so we do it inside an atomic block
-                    has_matches = competitions.check_has_matches_to_play_and_apply_locks(competition)
+            # One transaction per competition, so that a competition's lock is released before the next is tried
+            with transaction.atomic():
+                # Requests for one competition take turns on this lock, each seeing what the one before it wrote
+                competition = competitions.lock_matchmaking(id)
+                # This excludes non-trusted clients from competitions requiring trusted infrastructure
+                if not (arenaclient.trusted or competition.require_trusted_infrastructure == arenaclient.trusted):
+                    continue
 
-                    if has_matches:
-                        try:
-                            match = matches.start_next_match_for_competition(arenaclient, competition)
+                if competitions.has_enough_participants(competition):
+                    try:
+                        match = matches.start_next_match_for_competition(arenaclient, competition)
 
-                            return match
-                        except (
-                            NoMaps,
-                            NotEnoughAvailableBots,
-                            MaxActiveRounds,
-                            CompetitionPaused,
-                            CompetitionClosing,
-                        ) as e:
-                            logger.debug(f"Skipping competition {id}: {e}")
-                            continue
+                        return match
+                    except (
+                        NoMaps,
+                        NotEnoughAvailableBots,
+                        MaxActiveRounds,
+                        CompetitionPaused,
+                        CompetitionClosing,
+                    ) as e:
+                        logger.debug(f"Skipping competition {id}: {e}")
+                        continue
 
         return None
 
